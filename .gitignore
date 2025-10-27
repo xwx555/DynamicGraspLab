@@ -1,3 +1,5 @@
+# USD files allowed in the repo
+
 # C++
 **/cmake-build*/
 **/build*/
@@ -7,12 +9,6 @@
 # Omniverse
 **/*.dmp
 **/.thumbs
-
-# No USD files allowed in the repo
-**/*.usd
-**/*.usda
-**/*.usdc
-**/*.usdz
 
 # Python
 .DS_Store
@@ -42,6 +38,9 @@ docker/.container.cfg
 **/.neptune/*
 docker/artifacts/
 *.tmp
+**/runs/*
+**/logs/*
+**/recordings/*
 
 # Doc Outputs
 **/docs/_build/*
@@ -52,11 +51,6 @@ _isaac_sim*
 _repo
 _build
 .lastformat
-
-# RL-Games
-**/runs/*
-**/logs/*
-**/recordings/*
 
 # Pre-Trained Checkpoints
 /.pretrained_checkpoints/
