@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 """
-Script to print all the available environments in Isaac Lab.
+Script to print all the available environments in the DynamicGraspLab project.
 
 The script iterates over all registered environments and stores the details in a table.
 It prints the name of the environment, the entry point and the config file.
 
 All the environments are registered in the `DynamicGraspLab` extension. They start
-with `Isaac` in their name.
+with `DynamicGraspLab-` in their name.
 """
 
 """Launch Isaac Sim Simulator first."""
@@ -31,10 +31,12 @@ import DynamicGraspLab.tasks  # noqa: F401
 
 
 def main():
-    """Print all environments registered in `DynamicGraspLab` extension."""
+    """Print all environments registered in the `DynamicGraspLab` extension."""
     # print all the available environments
     table = PrettyTable(["S. No.", "Task Name", "Entry Point", "Config"])
-    table.title = "Available Environments in Isaac Lab"
+    # --- MODIFICATION START: Updated table title for clarity ---
+    table.title = "Available Environments in DynamicGraspLab"
+    # --- MODIFICATION END ---
     # set alignment of table columns
     table.align["Task Name"] = "l"
     table.align["Entry Point"] = "l"
@@ -44,7 +46,8 @@ def main():
     index = 0
     # acquire all Isaac environments names
     for task_spec in gym.registry.values():
-        if "Template-" in task_spec.id:
+        # Only list environments that belong to the DynamicGraspLab project.
+        if "DynamicGraspLab-" in task_spec.id:
             # add details to table
             table.add_row([index + 1, task_spec.id, task_spec.entry_point, task_spec.kwargs["env_cfg_entry_point"]])
             # increment count

@@ -6,7 +6,7 @@ from . import agents
 ##
 
 gym.register(
-    id="Template-Grasp-UR5-Object-State-v0",
+    id="DynamicGraspLab-Grasp-UR5-Object-State-v0",
     entry_point=f"{__name__}.grasp_env:GraspEnv",
     kwargs={
         "env_cfg_entry_point": f"{__name__}.grasp_object_state_env_cfg:GraspObjectStateEnvCfg",
@@ -16,7 +16,7 @@ gym.register(
 )
 
 gym.register(
-    id="Template-Grasp-UR5-Object-State-Play-v0",
+    id="DynamicGraspLab-Grasp-UR5-Object-State-Play-v0",
     entry_point=f"{__name__}.grasp_env:GraspEnv",
     kwargs={
         "env_cfg_entry_point": f"{__name__}.grasp_object_state_env_cfg:GraspObjectStateEnvCfg_PLAY",
@@ -26,7 +26,7 @@ gym.register(
 )
 
 gym.register(
-    id="Template-Grasp-UR5-RGBD-v0",
+    id="DynamicGraspLab-Grasp-UR5-RGBD-v0",
     entry_point=f"{__name__}.grasp_env:GraspEnv",
     kwargs={
         "env_cfg_entry_point": f"{__name__}.grasp_RGBD_env_cfg:GraspRGBDEnvCfg",
@@ -36,7 +36,7 @@ gym.register(
 )
 
 gym.register(
-    id="Template-Grasp-UR5-RGBD-Play-v0",
+    id="DynamicGraspLab-Grasp-UR5-RGBD-Play-v0",
     entry_point=f"{__name__}.grasp_env:GraspEnv",
     kwargs={
         "env_cfg_entry_point": f"{__name__}.grasp_RGBD_env_cfg:GraspRGBDEnvCfg_PLAY",
