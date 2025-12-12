@@ -13,7 +13,7 @@ models:
       input: 
         concatenate([OBSERVATIONS["joint_pos"], OBSERVATIONS["joint_vel"], OBSERVATIONS["ee_pos"], 
         OBSERVATIONS["if_grasped"], OBSERVATIONS["last_actions"],OBSERVATIONS["object_pos"]])
-      layers: [64, 128]
+      layers: [256, 128, 64]
       activations: elu
     output: ACTIONS
   value:
@@ -24,7 +24,7 @@ models:
       input: 
         concatenate([OBSERVATIONS["joint_pos"], OBSERVATIONS["joint_vel"], OBSERVATIONS["ee_pos"], 
         OBSERVATIONS["if_grasped"], OBSERVATIONS["last_actions"],OBSERVATIONS["object_pos"]])
-      layers: [64, 128]
+      layers: [256, 128, 64]
       activations: elu
     output: ONE
 memory:
@@ -51,7 +51,7 @@ agent:
   ratio_clip: 0.2
   value_clip: 0.2
   clip_predicted_values: True
-  entropy_loss_scale: 0.01
+  entropy_loss_scale: 0.001
   value_loss_scale: 2.0
   kl_threshold: 0.0
   rewards_shaper_scale: 1.0
@@ -64,7 +64,7 @@ agent:
     checkpoint_interval: 10000
 trainer:
   class: SequentialTrainer
-  timesteps: 120000
+  timesteps: 150000
   disable_progressbar: True
   environment_info: log
 
