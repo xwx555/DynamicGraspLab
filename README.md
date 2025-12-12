@@ -1,7 +1,6 @@
 # DynamicGraspLab: A Framework for Dynamic Grasping in Isaac Lab
 
-<!-- It is highly recommended to add a GIF here showing your robot successfully grasping a dynamic object! -->
-![DynamicGraspLab Demo](docs/images/demo.gif) <!-- Make sure you create this 'assets' folder and add your gif -->
+![DynamicGraspLab Demo](docs/images/demo.gif)
 
 **DynamicGraspLab** is a reinforcement learning environment extension built upon [NVIDIA Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/index.html). It focuses on the research and implementation of robotic dynamic object grasping tasks. This project provides a modular framework for training agents to grasp objects that are in motion.
 
@@ -26,7 +25,6 @@
 2.  **Clone This Repository**:
     Clone this repository to a location **outside** of the main `IsaacLab` directory.
     ```bash
-    # TODO: Replace with your actual repository URL after you create it on GitHub
     git clone https://github.com/xwx555/DynamicGraspLab.git
     cd DynamicGraspLab
     ```
