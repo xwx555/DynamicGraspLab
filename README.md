@@ -42,24 +42,26 @@
     ```bash
     python scripts/list_envs.py
     ```
-    You should see `DynamicGraspLab-Grasp-UR5-Object-State-v0` `DynamicGraspLab-Grasp-UR5-RGBD-v0` and thier corresponding Play versions in the output list.
+    You should see `DynamicGraspLab-Grasp-UR5-Object-State-v0`, `DynamicGraspLab-Grasp-UR5-RGBD-v0`, and their corresponding Play versions in the output list.
 
 ---
 
 ## 🚀 Getting Started
 
-We provide scripts for training and evaluation using the `skrl` library.
+We provide scripts for training and evaluation using the [skrl](https://skrl.readthedocs.io/en/latest/) library.
 
 ### Training
 
 *   **Train a state-based agent**:
     ```bash
-    python scripts/skrl/train.py --task DynamicGraspLab-Grasp-UR5-Object-State-v0 --headless
+    # Note: --num_envs depends on your GPU
+    python scripts/skrl/train.py --task DynamicGraspLab-Grasp-UR5-Object-State-v0 --headless --num_envs 1024
     ```
 
 *   **Train a vision-based (RGBD) agent**:
     ```bash
-    python scripts/skrl/train.py --task DynamicGraspLab-Grasp-UR5-RGBD-v0 --enable_cameras --headless
+    # Note: --num_envs depends on your GPU
+    python scripts/skrl/train.py --task DynamicGraspLab-Grasp-UR5-RGBD-v0 --enable_cameras --headless --num_envs 256
     ```
     Logs and model checkpoints will be saved to the `logs/skrl` directory by default.
 
