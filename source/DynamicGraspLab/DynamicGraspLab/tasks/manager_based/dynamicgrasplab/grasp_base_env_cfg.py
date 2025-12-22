@@ -3,7 +3,8 @@ from dataclasses import MISSING
 import numpy as np
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
+from isaaclab.assets import AssetBaseCfg, RigidObjectCfg, ArticulationCfg
+from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import (
     SceneEntityCfg,
@@ -32,11 +33,34 @@ from isaaclab.controllers.differential_ik_cfg import DifferentialIKControllerCfg
 from isaaclab.envs.mdp.actions.actions_cfg import (
     DifferentialInverseKinematicsActionCfg,
 )
-from isaaclab_assets.robots.my_robot import UR5_AG95_CFG
 from isaaclab.markers.config import FRAME_MARKER_CFG
 
 from . import mdp
 
+import os
+
+# 当前文件在 tasks/manager_based/dynamicgrasplab/
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+# 回退 3 层找到 DynamicGraspLab 根目录
+PKG_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(current_dir)))
+ASSETS_DIR = os.path.join(PKG_ROOT, "assets")
+
+# 导入下载工具
+try:
+    from ....utils.assets_manager import check_and_download_assets
+except ImportError:
+    # 如果相对导入失败，尝试修改 path
+    import sys
+
+    sys.path.append(PKG_ROOT)
+    from utils.assets_manager import check_and_download_assets
+
+# 下载链接
+ASSETS_URL = "http://localhost:8000/assets.zip"
+
+# 执行检查
+check_and_download_assets(target_dir=ASSETS_DIR, download_url=ASSETS_URL)
 
 ##
 # 全局参数
@@ -79,7 +103,97 @@ marker_cfg.prim_path = "/Visuals/FrameTransformer"
 class GraspSceneCfg(InteractiveSceneCfg):
 
     # 机器人
-    robot = UR5_AG95_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")  # type: ignore
+    robot = ArticulationCfg(
+        prim_path="{ENV_REGEX_NS}/Robot",
+        spawn=sim_utils.UsdFileCfg(
+            usd_path=f"{ASSETS_DIR}/robot/Collected_ur5_ag95/ur5_ag95_ins_v3.usd",
+            activate_contact_sensors=True,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(
+                # disable_gravity=False,
+                disable_gravity=True,
+                max_depenetration_velocity=5.0,
+            ),
+            articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+                enabled_self_collisions=False,
+                solver_position_iteration_count=8,
+                solver_velocity_iteration_count=0,
+            ),
+        ),
+        init_state=ArticulationCfg.InitialStateCfg(
+            pos=(0, 0, 0),
+            rot=(1, 0, 0, 0),
+            # joint_pos={
+            #     "shoulder_pan_joint": 0.0,
+            #     "shoulder_lift_joint": -1.57,
+            #     "elbow_joint": 0.0,
+            #     "wrist_1_joint": -1.57,
+            #     "wrist_2_joint": 0.0,
+            #     "wrist_3_joint": 0.0,
+            # },  # 示教器零位
+            joint_pos={
+                "shoulder_pan_joint": 1.567,
+                "shoulder_lift_joint": -1.477,
+                "elbow_joint": 0.898,
+                "wrist_1_joint": -0.992,
+                "wrist_2_joint": -1.566,
+                "wrist_3_joint": -0.004,
+            },  # 末端垂直于桌面1
+        ),
+        actuators={
+            "robot_shouler_joints": ImplicitActuatorCfg(
+                joint_names_expr=[
+                    "shoulder_pan_joint",
+                    "shoulder_lift_joint",
+                    "elbow_joint",
+                ],
+                stiffness={
+                    "shoulder_pan_joint": 500,
+                    "shoulder_lift_joint": 500,
+                    "elbow_joint": 500,
+                },
+                damping={
+                    "shoulder_pan_joint": 80,
+                    "shoulder_lift_joint": 100,
+                    "elbow_joint": 80,
+                },
+                velocity_limit_sim=2.88,
+                effort_limit_sim=150.0,
+            ),
+            "robot_wrist_joints": ImplicitActuatorCfg(
+                joint_names_expr=[
+                    "wrist_1_joint",
+                    "wrist_2_joint",
+                    "wrist_3_joint",
+                ],
+                stiffness={
+                    "wrist_1_joint": 200,
+                    "wrist_2_joint": 200,
+                    "wrist_3_joint": 200,
+                },
+                damping={
+                    "wrist_1_joint": 55,
+                    "wrist_2_joint": 60,
+                    "wrist_3_joint": 55,
+                },
+                velocity_limit_sim=2.88,
+                effort_limit_sim=28.0,
+            ),
+            "gripper_joints": ImplicitActuatorCfg(
+                joint_names_expr=[
+                    "gripper_finger1_inner_knuckle_joint",
+                    "gripper_finger1_finger_tip_joint",
+                    "gripper_finger1_joint",
+                    "gripper_finger1_finger_joint",
+                    "gripper_finger2_inner_knuckle_joint",
+                    "gripper_finger2_finger_tip_joint",
+                    "gripper_finger2_joint",
+                    "gripper_finger2_finger_joint",
+                ],
+                stiffness=None,
+                damping=None,
+            ),
+        },
+    )
 
     # 机器人末端
     ee_frame = FrameTransformerCfg(
@@ -171,7 +285,7 @@ class GraspSceneCfg(InteractiveSceneCfg):
             rot=(1.0, 0.0, 0.0, 0.0),  # 原始姿态
         ),
         spawn=UsdFileCfg(
-            usd_path=f"/home/xwx/myExt/myasset/objects/tennis/Collected_tennis_v2/tennis_v2.usd",
+            usd_path=f"{ASSETS_DIR}/object/Collected_tennis/tennis_v2.usd",
             scale=(1.468, 1.468, 1.468),  # 直径约0.0633m
             rigid_props=RigidBodyPropertiesCfg(
                 rigid_body_enabled=True,
@@ -192,7 +306,7 @@ class GraspSceneCfg(InteractiveSceneCfg):
     work_table = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/WorkTable",
         spawn=sim_utils.UsdFileCfg(
-            usd_path=f"/home/xwx/myExt/myasset/grasptable/woodentable.usd",
+            usd_path=f"{ASSETS_DIR}/table/Collected_woodentable/woodentable.usd",
             scale=(1.0, 0.921, 1.0),
         ),
         # 桌子边缘离机械臂基座20cm

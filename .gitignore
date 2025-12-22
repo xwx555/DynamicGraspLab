@@ -64,6 +64,5 @@ tests/
 # Docker history
 .isaac-lab-docker-history
 
-# Texture file
-**/table_texture/
-**/table_texture.zip
+# Assets 
+source/DynamicGraspLab/DynamicGraspLab/assets/*
