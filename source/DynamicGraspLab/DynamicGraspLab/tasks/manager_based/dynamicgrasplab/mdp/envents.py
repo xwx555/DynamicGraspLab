@@ -7,6 +7,9 @@ import numpy as np
 import os
 import omni.usd
 import cv2
+import zipfile
+import urllib.request
+from pathlib import Path
 
 from isaaclab.assets.asset_base import AssetBase
 from isaaclab.managers.action_manager import ActionTerm
@@ -36,7 +39,42 @@ if TYPE_CHECKING:
             # 最后回退到基础类型
             from isaaclab.envs import ManagerBasedRLEnv as GraspEnv
 
-TEXTURE_BASE_PATH = "/home/xwx/myExt/myasset/grasptable/table_texture"
+def check_and_download_textures():
+    """检查纹理是否存在，若不存在则从 GitHub Release 下载并解压"""
+    assets_root = Path(os.path.expanduser("~/DynamicGraspLab/source/DynamicGraspLab/DynamicGraspLab/assets/table"))
+    texture_dir = assets_root / "table_texture"
+    zip_url = "https://github.com/xwx555/DynamicGraspLab/releases/download/v1.0.0/table_texture.zip"
+
+    if not texture_dir.exists():
+        print(f"[DynamicGraspLab] Local texture directory not found: {texture_dir}")
+        print(f"[DynamicGraspLab] Downloading resources from {zip_url}... Please wait.")
+        
+        # 确保父目录存在
+        assets_root.mkdir(parents=True, exist_ok=True)
+        zip_save_path = assets_root / "table_texture.zip"
+
+        try:
+            # 下载文件
+            urllib.request.urlretrieve(zip_url, zip_save_path)
+            
+            # 解压文件
+            print("[DynamicGraspLab] Download complete, extracting...")
+            with zipfile.ZipFile(zip_save_path, 'r') as zip_ref:
+                zip_ref.extractall(assets_root)
+            print("[DynamicGraspLab] Texture resources are ready.")
+            
+        except Exception as e:
+            print(f"[Error] Failed to download or extract textures: {e}")
+
+            raise e
+        finally:
+            # 清理压缩包
+            if zip_save_path.exists():
+                os.remove(zip_save_path)
+    
+    return str(texture_dir)
+
+TEXTURE_BASE_PATH = check_and_download_textures()
 
 AVAILABLE_TEXTURE_SETS = [
     {
