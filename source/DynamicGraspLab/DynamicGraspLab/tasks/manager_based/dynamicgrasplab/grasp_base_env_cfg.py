@@ -57,7 +57,9 @@ except ImportError:
     from utils.assets_manager import check_and_download_assets
 
 # 下载链接
-ASSETS_URL = "http://localhost:8000/assets.zip"
+ASSETS_URL = (
+    "https://github.com/xwx555/DynamicGraspLab/releases/download/v1.0.0/assets.zip"
+)
 
 # 执行检查
 check_and_download_assets(target_dir=ASSETS_DIR, download_url=ASSETS_URL)
